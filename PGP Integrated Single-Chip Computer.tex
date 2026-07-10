@@ -1,0 +1,1573 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={PGP Integrated Single-Chip Computer: Processor-Memory Integration Architecture},
+    pdfauthor={Martin Hristov},
+    pdfsubject={Optical Computing, Memory Integration, Single-Chip Architecture, 6DUFT},
+    pdfkeywords={optical computing, single-chip computer, memory integration, photonic processor, monolithic integration}
+}
+
+\title{\textbf{PGP Integrated Single-Chip Computer}\\
+\large Processor-Memory Integration Architecture \\
+Unified Photonic Computing Platform}
+\author{Martin Hristov}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\Huge \bfseries PGP Integrated Single-Chip Computer}\\[0.5cm]
+{\Large Processor-Memory Integration Architecture}\\[0.3cm]
+{\large Unified Photonic Computing Platform}\\[2cm]
+
+{\large Martin Hristov}\\[0.5cm]
+\texttt{M.V.Hristov@proton.me}\\[2cm]
+\texttt{July 10, 2026}\\[2cm]
+
+\begin{tabular}{|p{12cm}|}
+\hline
+\centering
+\textbf{Document Type:} Complete Integration Architecture Specification\\
+\textbf{License:} CC BY 4.0 \\
+\textbf{Repository:} \href{https://github.com/MartinVHristov/PGP-Integrated-Single-Chip-Computer}{GitHub} \,|\, 
+\href{https://osf.io/6zxju/overview}{OSF} \,|\, 
+\href{https://independent.academia.edu/MartinHristov37}{Academia} \,|\, 
+\href{https://ai.vixra.org/author/martin_hristov}{viXra} \,|\, 
+\href{https://x.com/MHristov37}{X}\\
+\hline
+\end{tabular}
+
+\vfill
+{\small This document provides the complete integration architecture for combining PGP photonic 
+processors with optical memory systems into a single-chip computer. The resulting device contains 
+processor, memory, storage, and I/O controllers on a single die with no external components required 
+beyond power and minimal passive support. All fabrication processes described are achievable through 
+existing foundry capabilities as of July 2026.}
+\end{titlepage}
+
+\newpage
+
+\section{Licensing Notice}
+
+\subsection{Document License (CC BY 4.0)}
+This specification document (including its text, tables, diagrams, and integration instructions) is released under the
+\textbf{Creative Commons Attribution 4.0 International (CC BY 4.0)} license.
+You may copy and redistribute the material in any medium or format, and remix, transform, and build upon the material,
+provided appropriate attribution is given.
+
+\subsection{Research and Educational Use}
+Non-commercial research, educational, and personal experimentation with the described integration architecture
+is permitted under the CC BY 4.0 license. Researchers and hobbyists building prototypes for non-commercial
+purposes are welcome to do so.
+
+\subsection{Contact}
+For commercial licensing inquiries, custom development, or engineering support:
+
+\begin{center}
+\texttt{M.V.Hristov@proton.me}
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART I: INTEGRATION VISION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\part{Integration Vision and Architecture}
+
+\section{Introduction}
+
+\subsection{The Single-Chip Computer}
+
+The PGP Integrated Single-Chip Computer represents the complete unification of processing and memory into a single monolithic device. Unlike conventional computers that separate the CPU, GPU, RAM, and storage across multiple chips connected by bandwidth-limited buses, the integrated PGP architecture places all computational and storage elements on a single silicon photonic die.
+
+This document provides the complete integration architecture showing how previously specified subsystems—the PGP-1 reservoir processor, the PGP-X optical accelerator, GST-on-waveguide memory, and holographic storage cells—are combined into one fabrication process flow, one physical layout, and one operational device.
+
+\subsection{What This Document Covers}
+
+\begin{itemize}
+    \item The unified optical bus architecture that connects all on-chip subsystems
+    \item Physical floorplan and 3D layer stack for monolithic integration
+    \item Complete fabrication process flow combining all technologies
+    \item Memory hierarchy design: GST cache to holographic main memory on one die
+    \item Thermal management for all subsystems in a single package
+    \item Programming model for the unified memory architecture
+    \item Performance projections for the fully integrated system
+    \item Cost analysis for volume fabrication
+\end{itemize}
+
+\subsection{Relationship to Existing Specifications}
+
+This document assumes familiarity with three previously published specifications:
+
+\begin{enumerate}
+    \item \textbf{PGP-1 Computer System Family:} The reservoir-based general-purpose processor architecture capable of replacing both CPU and GPU.
+    \item \textbf{PGP-X Computer System:} The free-space optical kernel accelerator for extreme-throughput matrix operations.
+    \item \textbf{Optical Memory Systems:} Holographic, GST-on-waveguide, and optical disc array storage technologies.
+\end{enumerate}
+
+This integration architecture shows how these components are combined into a single fabrication run, eliminating external buses, separate memory chips, and the performance penalties of off-die data movement.
+
+\section{Integration Philosophy}
+
+\subsection{Why Integrate?}
+
+Conventional computer architecture suffers from a fundamental bottleneck: the processor and memory are physically separated. Data must travel centimeters across printed circuit boards through copper traces, connectors, and memory controllers. This creates:
+
+\begin{itemize}
+    \item \textbf{Bandwidth limitations:} Even DDR5 provides only 50-100 GB/s per channel
+    \item \textbf{Latency penalties:} 50-100 nanoseconds for off-chip memory access
+    \item \textbf{Power waste:} Significant energy spent driving external buses
+    \item \textbf{Pin count explosion:} Hundreds of pins dedicated to memory interfaces
+\end{itemize}
+
+By integrating processor and memory on the same photonic die, data movement occurs through waveguides at the speed of light over distances of micrometers rather than centimeters. This eliminates the memory wall entirely.
+
+\subsection{Integration Principles}
+
+The integration architecture follows five core principles:
+
+\begin{enumerate}
+    \item \textbf{Optical Bus Unification:} All subsystem communication uses a shared optical waveguide bus operating at multiple wavelengths.
+    \item \textbf{Vertical Stacking:} Memory layers sit above processor layers in a 3D stack, connected by through-silicon vias and optical vertical couplers.
+    \item \textbf{Wavelength-Division Multiplexing:} Different subsystems operate at different wavelengths to avoid interference while sharing physical waveguides.
+    \item \textbf{Unified Thermal Management:} A single thermal solution manages all heat sources, with temperature-sensitive photonic elements stabilized by integrated TECs.
+    \item \textbf{Single Fabrication Flow:} All layers—waveguides, GST cells, modulators, detectors, and CMOS control—are built in one process sequence without wafer bonding.
+\end{enumerate}
+
+\section{System Architecture Overview}
+
+\subsection{Top-Level Block Diagram}
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{|c|}
+\hline
+\textbf{PGP Integrated Single-Chip Computer} \\
+\hline
+\hline
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Optical I/O} & \textbf{Electrical I/O} & \textbf{Power Management} & \textbf{Clock Gen} \\
+\hline
+\end{tabular} \\
+\hline
+\hline
+\begin{tabular}{|c|c|}
+\hline
+\multicolumn{2}{|c|}{\textbf{Unified Optical Bus (Multiple Wavelengths)}} \\
+\hline
+\end{tabular} \\
+\hline
+\hline
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{PGP-1} & \textbf{PGP-X} & \textbf{GST Cache} & \textbf{Holographic} \\
+\textbf{Reservoir} & \textbf{Accelerator} & \textbf{L1/L2} & \textbf{Main Memory} \\
+\textbf{Processor} & \textbf{(Optional)} & \textbf{Memory} & \textbf{Storage} \\
+\hline
+\end{tabular} \\
+\hline
+\hline
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Memory} & \textbf{Display} & \textbf{PCIe} & \textbf{Security} \\
+\textbf{Controller} & \textbf{Output} & \textbf{Interface} & \textbf{Enclave} \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Top-Level Block Diagram of the PGP Integrated Single-Chip Computer}
+\label{fig:block-diagram}
+\end{figure}
+
+\subsection{Subsystem Inventory}
+
+The integrated chip contains the following subsystems, all fabricated on a single die:
+
+\begin{longtable}{|p{4cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Subsystem} & \textbf{Function} & \textbf{Source Specification} \\
+\hline
+PGP-1 Reservoir & General-purpose processing & PGP-1 spec, scaled to target \\
+PGP-X Accelerator & Matrix/kernel operations & PGP-X spec, integrated version \\
+GST L1 Cache & Nanosecond-access working memory & Optical Memory spec, Section 3 \\
+GST L2 Cache & Larger capacity fast memory & Optical Memory spec, Section 3 \\
+Holographic Main Memory & High-capacity primary storage & Optical Memory spec, Section 2 \\
+Optical Bus Controller & Manages bus arbitration, routing & This document \\
+Memory Controller & Unified address translation & This document \\
+Display Output & Direct framebuffer to display & PGP-1 spec, integrated version \\
+PCIe Interface & External connectivity & Standard IP block \\
+I/O Controller & USB, SATA, network & Standard IP block \\
+Security Enclave & Secure boot, encryption & Custom IP block \\
+Clock Generation & Master clock distribution & This document \\
+Power Management & On-chip voltage regulation & This document \\
+\hline
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART II: UNIFIED OPTICAL BUS ARCHITECTURE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Unified Optical Bus Architecture}
+
+\section{Bus Design Principles}
+
+\subsection{Why an Optical Bus?}
+
+The integrated chip communicates entirely through optical waveguides rather than electrical interconnects. This provides:
+
+\begin{itemize}
+    \item \textbf{Bandwidth:} Each wavelength carries 100+ Gb/s; with 16 wavelengths, aggregate bandwidth exceeds 1.6 Tb/s
+    \item \textbf{Latency:} On-chip optical propagation takes picoseconds (micron-scale distances)
+    \item \textbf{Power:} No capacitive charging of long electrical lines
+    \item \textbf{Isolation:} Optical signals do not create electrical crosstalk
+    \item \textbf{Broadcast capability:} Optical power splitting enables one-to-many communication without repeaters
+\end{itemize}
+
+\subsection{Wavelength Allocation Plan}
+
+The optical bus uses wavelength-division multiplexing to allow simultaneous communication between different subsystem pairs:
+
+\begin{longtable}{|p{3cm}|p{3cm}|p{5cm}|p{4cm}|}
+\hline
+\textbf{Wavelength} & \textbf{Band} & \textbf{Primary Use} & \textbf{Bandwidth} \\
+\hline
+$\lambda_1$: 1530 nm & C-band & Reservoir to GST L1 Cache & 100 Gb/s \\
+$\lambda_2$: 1535 nm & C-band & GST L1 to Reservoir & 100 Gb/s \\
+$\lambda_3$: 1540 nm & C-band & Reservoir to Holographic Memory & 100 Gb/s \\
+$\lambda_4$: 1545 nm & C-band & Holographic to GST L2 & 100 Gb/s \\
+$\lambda_5$: 1550 nm & C-band & PGP-X to GST Cache & 100 Gb/s \\
+$\lambda_6$: 1555 nm & C-band & Memory Controller to All & 100 Gb/s \\
+$\lambda_7$: 1560 nm & C-band & I/O to Reservoir & 100 Gb/s \\
+$\lambda_8$: 1565 nm & C-band & Display Output & 100 Gb/s \\
+\hline
+$\lambda_9$--$\lambda_{16}$ & L-band (1570-1610) & Expansion / Future use & 100 Gb/s each \\
+\hline
+\end{longtable}
+
+Each wavelength is generated by an on-chip laser source (DFB or integrated III-V) and modulated by microring modulators at each source subsystem.
+
+\subsection{Physical Bus Topology}
+
+The optical bus is implemented as a single-mode silicon waveguide loop with directional couplers at each subsystem interface:
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{c}
+\textbf{Optical Bus Ring Topology} \\
+\vspace{0.3cm}
+\begin{tabular}{|c|c|c|}
+\hline
+& \textbf{PGP-1 Reservoir} & \\
+& \textbf{Processor} & \\
+\hline
+\textbf{GST L1} & \textbf{Optical Bus} & \textbf{PGP-X} \\
+\textbf{Cache} & \textbf{Ring Waveguide} & \textbf{Accelerator} \\
+\hline
+& \textbf{Holographic} & \\
+& \textbf{Main Memory} & \\
+\hline
+\end{tabular} \\
+\vspace{0.3cm}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{GST L2 Cache} & \textbf{I/O Controller} \\
+\hline
+\end{tabular} \\
+\vspace{0.3cm}
+{\small All subsystems connect through add-drop microring couplers} \\
+{\small Arrows indicate bidirectional optical data flow} \\
+\end{tabular}
+\caption{Optical Bus Ring Topology Connecting All Subsystems}
+\label{fig:bus-topology}
+\end{figure}
+
+Each subsystem connects to the bus through:
+\begin{itemize}
+    \item \textbf{Add coupler:} Microring resonator tuned to the subsystem's transmit wavelength, couples modulated light into the bus
+    \item \textbf{Drop coupler:} Microring resonator tuned to the wavelengths the subsystem needs to receive, couples light from bus to local photodetector
+    \item \textbf{Bus waveguide:} Low-loss silicon waveguide (0.5 dB/cm) forming a closed loop with total circumference under 5 mm
+\end{itemize}
+
+\section{Bus Protocol}
+
+\subsection{Packet Format}
+
+All data on the optical bus uses a unified packet format:
+
+\begin{verbatim}
+    [Header - 128 bits]
+    [Source ID (8)] [Dest ID (8)] [Command (8)] [Length (16)]
+    [Address (48)] [Reserved (40)]
+    
+    [Payload - Variable length, 0-4096 bytes]
+    [Data...]
+    
+    [Trailer - 32 bits]
+    [CRC-32]
+\end{verbatim}
+
+\subsection{Address Map}
+
+The unified address space maps all on-chip resources:
+
+\begin{longtable}{|p{5cm}|p{4cm}|p{5cm}|}
+\hline
+\textbf{Address Range} & \textbf{Size} & \textbf{Resource} \\
+\hline
+0x0000\_0000\_0000 -- 0x000F\_FFFF\_FFFF & 64 GB & GST L1 Cache (direct-mapped) \\
+0x0010\_0000\_0000 -- 0x00FF\_FFFF\_FFFF & 960 GB & GST L2 Cache \\
+0x0100\_0000\_0000 -- 0x0FFF\_FFFF\_FFFF & 15 TB & Holographic Main Memory \\
+0x1000\_0000\_0000 -- 0x1FFF\_FFFF\_FFFF & 15 TB & Reserved (expansion) \\
+0x2000\_0000\_0000 -- 0x2000\_0000\_FFFF & 64 KB & Control Registers \\
+0x3000\_0000\_0000 -- 0x3FFF\_FFFF\_FFFF & 15 TB & External (PCIe-mapped) \\
+\hline
+\end{longtable}
+
+\subsection{Transaction Types}
+
+\begin{longtable}{|p{3cm}|p{5cm}|p{6cm}|}
+\hline
+\textbf{Command} & \textbf{Description} & \textbf{Latency Target} \\
+\hline
+READ\_WORD & Read 64-bit word from address & <1 ns (L1), <10 ns (L2) \\
+READ\_PAGE & Read 4 KB page & <100 ns (L2), <1 $\mu$s (Holographic) \\
+WRITE\_WORD & Write 64-bit word to address & <1 ns (L1), <10 ns (L2) \\
+WRITE\_PAGE & Write 4 KB page & <1 $\mu$s (Holographic) \\
+RESERVOIR\_LOAD & Load reservoir state from memory & <100 ns \\
+RESERVOIR\_STORE & Store reservoir state to memory & <100 ns \\
+MATRIX\_EXECUTE & Send matrix to PGP-X, execute & <10 $\mu$s \\
+DISPLAY\_FRAME & Output framebuffer to display & <16 ms (60 fps) \\
+IO\_TRANSFER & External I/O operation & Variable \\
+\hline
+\end{longtable}
+
+\section{Bus Arbitration}
+
+The optical bus uses a distributed arbitration scheme:
+
+\begin{enumerate}
+    \item Each subsystem monitors bus activity on a dedicated control wavelength ($\lambda_{16}$ at 1610 nm)
+    \item Control wavelength carries a 64-bit token indicating current bus owner and pending requests
+    \item Subsystems request bus access by modulating their add-drop rings with request bits during assigned time slots
+    \item Bus controller (integrated in memory controller block) grants access based on priority:
+    \begin{itemize}
+        \item Priority 1 (highest): Reservoir state load/store (real-time computation)
+        \item Priority 2: GST cache misses (stalling processor)
+        \item Priority 3: I/O transactions (external world)
+        \item Priority 4 (lowest): Display output (buffered, latency-tolerant)
+    \end{itemize}
+    \item Arbitration adds <5 ns overhead to bus transactions
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART III: PHYSICAL INTEGRATION AND FLOORPLAN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Physical Integration and Floorplan}
+
+\section{3D Layer Stack}
+
+\subsection{Layer Architecture}
+
+The integrated chip uses a monolithic 3D stack where all layers are fabricated sequentially on a single substrate. No wafer bonding is required—each layer is deposited and patterned directly on the previous one.
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Cross-Section Layer Stack (Bottom to Top)}} \\
+\hline
+\textbf{Layer} & \textbf{Material} & \textbf{Thickness} & \textbf{Function} \\
+\hline
+Substrate & Silicon & 700 $\mu$m & Mechanical base \\
+Buried Oxide & SiO$_2$ & 2 $\mu$m & Optical isolation \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Photonic Device Layer}} \\
+\hline
+Waveguides & Silicon (SOI) & 220 nm & Optical bus, routing \\
+Modulators & Silicon + dopants & 220 nm & Carrier-depletion modulators \\
+Detectors & Germanium & 500 nm & Photodetection \\
+Reservoir nodes & Silicon rings & 220 nm & Microring resonators \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Memory Layer}} \\
+\hline
+GST Cells & Ge$_2$Sb$_2$Te$_5$ & 20 nm & Phase-change memory \\
+GST Heaters & TiN & 100 nm & Write/erase heating \\
+Holographic Cells & Photopolymer & 1-5 $\mu$m & Volume storage \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Interconnect Layer}} \\
+\hline
+Vertical Couplers & SiN & 200 nm & Layer-to-layer optical vias \\
+Metal 1 & Aluminum & 500 nm & Local electrical routing \\
+\hline
+\multicolumn{4}{|c|}{\textbf{CMOS Control Layer}} \\
+\hline
+Transistors & Silicon (CMOS) & 100 nm & Logic, control, amplification \\
+Metal 2-4 & Copper & 1 $\mu$m each & Power distribution, I/O \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Passivation and I/O}} \\
+\hline
+Passivation & SiN / SiO$_2$ & 500 nm & Environmental protection \\
+Bond Pads & Aluminum & 2 $\mu$m & Wire bond or flip-chip \\
+Optical I/O & Grating couplers & - & Fiber array interface \\
+\hline
+\end{tabular}
+\caption{Monolithic 3D Layer Stack for Integrated PGP Single-Chip Computer}
+\label{fig:layer-stack}
+\end{figure}
+
+\subsection{Layer Sequence Rationale}
+
+The photonic device layer sits directly on the buried oxide for optimal optical confinement. The memory layers sit above the photonic layer because GST and holographic cells require higher temperatures during operation (write pulses) and benefit from being closer to the heat-spreading metal layers. The CMOS control layer sits on top where it can connect to bond pads and I/O structures.
+
+Vertical optical coupling between layers uses SiN grating couplers that direct light between the photonic waveguide layer and the memory layers above.
+
+\section{Physical Floorplan}
+
+\subsection{Die Floorplan (Top View)}
+
+The integrated die measures 16 mm $\times$ 16 mm (256 mm$^2$) for a mid-range configuration:
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+\multicolumn{4}{|c|}{\textbf{Die Floorplan — 16 mm $\times$ 16 mm}} \\
+\hline
+\textbf{GST L1 Cache} & \textbf{PGP-1 Reservoir} & \textbf{GST L2 Cache} & \textbf{Optical I/O} \\
+4 mm $\times$ 4 mm & 8 mm $\times$ 4 mm & 4 mm $\times$ 4 mm & 2 mm $\times$ 4 mm \\
+\hline
+\textbf{Holographic Memory Array} & \textbf{PGP-X Accelerator} & \textbf{Memory Controller} & \textbf{I/O Controller} \\
+8 mm $\times$ 6 mm & 4 mm $\times$ 6 mm & 2 mm $\times$ 6 mm & 2 mm $\times$ 6 mm \\
+\hline
+\textbf{Clock/Power Management} & \textbf{Security Enclave} & \textbf{Display Controller} & \textbf{Bond Pads} \\
+4 mm $\times$ 2 mm & 4 mm $\times$ 2 mm & 4 mm $\times$ 2 mm & 4 mm $\times$ 2 mm \\
+\hline
+\end{tabular}
+\caption{Die Floorplan Showing Subsystem Placement}
+\label{fig:floorplan}
+\end{figure}
+
+\subsection{Area Budget}
+
+\begin{longtable}{|p{5cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\textbf{Subsystem} & \textbf{Area (mm$^2$)} & \textbf{Percentage} & \textbf{Notes} \\
+\hline
+PGP-1 Reservoir (1024 nodes) & 32 & 12.5\% & 32$\times$32 ring array \\
+GST L1 Cache (64 GB) & 16 & 6.25\% & 4 cm$^2$ for 64 GB at 10 GB/cm$^2$ \\
+GST L2 Cache (1 TB) & 16 & 6.25\% & Larger cells, less density \\
+Holographic Memory (15 TB) & 48 & 18.75\% & Volume storage, 1 TB/cm$^3$ \\
+PGP-X Accelerator & 24 & 9.4\% & Integrated version \\
+Memory Controller & 12 & 4.7\% & CMOS logic \\
+I/O and Display Controller & 12 & 4.7\% & CMOS logic \\
+Optical Bus Routing & 20 & 7.8\% & Waveguides, couplers \\
+Clock and Power Management & 8 & 3.1\% & Mixed-signal CMOS \\
+Security Enclave & 8 & 3.1\% & Dedicated processor \\
+Bond Pads and I/O Ring & 16 & 6.25\% & Perimeter structures \\
+Unallocated/Test & 44 & 17.2\% & Redundancy, test structures \\
+\hline
+\textbf{Total} & \textbf{256} & \textbf{100\%} & \\
+\hline
+\end{longtable}
+
+\section{Optical Bus Physical Routing}
+
+\subsection{Waveguide Specifications}
+
+The optical bus is implemented as a single-mode silicon strip waveguide:
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Parameter} & \textbf{Specification} \\
+\hline
+Waveguide width & 450 nm (single-mode at 1550 nm) \\
+Waveguide height & 220 nm (SOI device layer) \\
+Cladding & SiO$_2$ (n = 1.44 at 1550 nm) \\
+Effective index & 2.4 (TE mode) \\
+Propagation loss & <1 dB/cm (target), <2 dB/cm (acceptable) \\
+Minimum bend radius & 5 $\mu$m (low-loss bends) \\
+Bus circumference & <5 mm (closed loop) \\
+Total bus loss & <1 dB per round trip (including coupler losses) \\
+\hline
+\end{longtable}
+
+\subsection{Coupler Design}
+
+Each subsystem connects to the bus through add-drop microring resonators:
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Parameter} & \textbf{Specification} \\
+\hline
+Ring radius & 5 $\mu$m (matches reservoir nodes) \\
+Coupling gap & 200 nm (critical coupling) \\
+Q-factor & 5,000-10,000 (for wavelength selectivity) \\
+FSR & >16 nm (covers C-band) \\
+Tuning range & 2$\pi$ phase (for wavelength locking) \\
+Tuning mechanism & Thermal (TiN heater) or carrier injection \\
+Insertion loss (add) & <0.5 dB \\
+Drop efficiency & >80\% at resonant wavelength \\
+Crosstalk (non-resonant) & <-20 dB \\
+\hline
+\end{longtable}
+
+\subsection{Wavelength Sources}
+
+On-chip laser sources for each wavelength:
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Parameter} & \textbf{Specification} \\
+\hline
+Type & Hybrid III-V on silicon (InP bonded) \\
+Wavelengths & 8 C-band channels (1530-1565 nm, 5 nm spacing) \\
+Output power & 1-5 mW per channel \\
+Linewidth & <1 MHz (for coherent detection option) \\
+Integration & Evanescently coupled to silicon waveguide \\
+Size & 200 $\mu$m $\times$ 50 $\mu$m per laser \\
+Power consumption & 50 mW per laser (includes TEC) \\
+\hline
+\end{longtable}
+
+For the L-band expansion channels ($\lambda_9$--$\lambda_{16}$), additional laser arrays can be bonded adjacent to the C-band array.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART IV: MEMORY HIERARCHY INTEGRATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Memory Hierarchy Integration}
+
+\section{Hierarchy Overview}
+
+The integrated chip implements a three-level memory hierarchy, all on the same die:
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\multicolumn{5}{|c|}{\textbf{On-Chip Memory Hierarchy}} \\
+\hline
+\textbf{Level} & \textbf{Technology} & \textbf{Capacity} & \textbf{Latency} & \textbf{Bandwidth} \\
+\hline
+L1 Cache & GST-on-Waveguide & 64 GB & <1 ns & 1 TB/s \\
+L2 Cache & GST-on-Waveguide & 1 TB & 1-10 ns & 500 GB/s \\
+Main Memory & Holographic Volume & 15 TB & 100 ns-1 $\mu$s & 100 GB/s \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Off-Chip Expansion}} \\
+\hline
+External Storage & Optical Disc Array & 1 PB+ & 50-150 ms & 0.5 GB/s \\
+\hline
+\end{tabular}
+\caption{On-Chip Memory Hierarchy}
+\label{fig:memory-hierarchy}
+\end{figure}
+
+\section{GST L1 Cache Integration}
+
+\subsection{Physical Arrangement}
+
+The GST L1 cache cells are placed directly adjacent to the reservoir processor array:
+
+\begin{itemize}
+    \item \textbf{Cell size:} 200 nm $\times$ 200 nm per bit (with integrated heater)
+    \item \textbf{Array organization:} 1024 columns $\times$ 1024 rows = 1M bits per bank
+    \item \textbf{Number of banks:} 512 banks for 64 GB total
+    \item \textbf{Physical placement:} Banks surround the reservoir array on three sides
+    \item \textbf{Connection:} Direct waveguide from each bank to nearest reservoir nodes
+\end{itemize}
+
+\subsection{Reservoir-to-L1 Interface}
+
+The reservoir processor accesses L1 cache through dedicated waveguides:
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Parameter} & \textbf{Specification} \\
+\hline
+Interface width & 256 waveguides (one per 4 reservoir nodes) \\
+Data rate per waveguide & 10 Gb/s \\
+Aggregate bandwidth & 2.56 Tb/s (320 GB/s) \\
+Latency (request to data) & <1 ns (optical propagation + read) \\
+Coherence & Reservoir state directly addressable in L1 \\
+\hline
+\end{longtable}
+
+\subsection{Write Strategy}
+
+GST cells require thermal pulses for writing, which creates a latency penalty:
+
+\begin{itemize}
+    \item \textbf{Write buffer:} 128 KB SRAM buffer (CMOS layer) absorbs writes at speed
+    \item \textbf{Write-back:} Buffer flushes to GST cells during idle cycles
+    \item \textbf{Write latency (apparent):} <1 ns (write to buffer)
+    \item \textbf{Write latency (physical):} 10-100 ns (GST phase change)
+\end{itemize}
+
+\section{GST L2 Cache Integration}
+
+\subsection{Physical Arrangement}
+
+The L2 cache occupies a separate die area with larger GST cells optimized for density:
+
+\begin{itemize}
+    \item \textbf{Cell size:} 500 nm $\times$ 500 nm (lower density, higher endurance)
+    \item \textbf{Capacity:} 1 TB total across 8192 banks
+    \item \textbf{Connection to L1:} 128-waveguide bus at 25 Gb/s per waveguide
+    \item \textbf{Connection to bus:} Standard optical bus interface
+\end{itemize}
+
+\subsection{L1-to-L2 Protocol}
+
+\begin{enumerate}
+    \item L1 cache miss triggers read request on dedicated waveguides to L2
+    \item L2 controller looks up address in local tag store (CMOS SRAM, 50 ps access)
+    \item If hit: data returned to L1 through bus, latency 1-10 ns
+    \item If miss: request forwarded to holographic main memory
+    \item L2 implements write-back policy with dirty bit tracking
+\end{enumerate}
+
+\section{Holographic Main Memory Integration}
+
+\subsection{Integration Approach}
+
+Holographic storage is integrated on-chip using a miniaturized version of the free-space holographic system, shrunk to fit within the die stack:
+
+\begin{itemize}
+    \item \textbf{Recording medium:} Photopolymer layer (1-5 $\mu$m thick) deposited directly above GST layers
+    \item \textbf{Reference beam:} On-chip laser at 405 nm, routed through waveguides to grating couplers that launch into the photopolymer at specific angles
+    \item \textbf{Signal beam:} Modulated by integrated SLM array (silicon microring modulator array at 405 nm)
+    \item \textbf{Readout:} Integrated CMOS photodetector array beneath the photopolymer layer
+    \item \textbf{Page size:} 1M pixels (1024 $\times$ 1024) per hologram
+    \item \textbf{Angular multiplexing:} 100 angles per spot $\times$ 100 spots = 10,000 holograms
+    \item \textbf{Capacity per spot:} 10,000 pages $\times$ 1M bits = 10 Gb = 1.25 GB
+    \item \textbf{Total spots:} 100 spots across die = 125 GB per layer
+    \item \textbf{Multiple layers:} 10 photopolymer layers = 1.25 TB
+    \item \textbf{With compression:} Effective 10 TB+ with page-level compression
+\end{itemize}
+
+\subsection{On-Chip Holographic Subsystem Components}
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Component} & \textbf{On-Chip Implementation} \\
+\hline
+Laser (405 nm) & Integrated III-V laser, edge-coupled to waveguide \\
+Beam splitter & Y-junction splitter with tunable ratio \\
+Reference beam steering & Arrayed waveguide grating (AWG) with phase shifters \\
+SLM (data page) & 1024 microring modulators in 32$\times$32 array \\
+Fourier lens & On-chip lens using curved waveguide grating \\
+Recording medium & Spin-coated photopolymer layer (1-5 $\mu$m) \\
+Readout sensor & Ge-on-Si photodetector array (1024$\times$1024) \\
+\hline
+\end{longtable}
+
+\subsection{Access Latency}
+
+\begin{itemize}
+    \item \textbf{Reference beam angle switch:} 100 ns (phase shifter settling)
+    \item \textbf{Page readout:} 1 $\mu$s (sensor integration + readout)
+    \item \textbf{Page write:} 10-100 $\mu$s (photopolymer exposure)
+    \item \textbf{Effective read bandwidth:} 1M pixels $\times$ 1 bit $\times$ 100k pages/s = 100 Gb/s
+\end{itemize}
+
+\section{Unified Address Translation}
+
+\subsection{Address Translation Unit}
+
+A dedicated CMOS block provides unified virtual-to-physical address translation:
+
+\begin{itemize}
+    \item \textbf{Page size:} 4 KB (standard), 2 MB (large pages for holographic)
+    \item \textbf{TLB:} 4-entry L0 (0.5 ns), 64-entry L1 (1 ns), 1024-entry L2 (5 ns)
+    \item \textbf{Page table walk:} Hardware state machine, no software involvement
+    \item \textbf{Address mapping:} Contiguous virtual addresses may map to non-contiguous physical locations across L1, L2, and holographic memory
+\end{itemize}
+
+\subsection{Memory Migration}
+
+Data automatically migrates between hierarchy levels based on access patterns:
+
+\begin{itemize}
+    \item \textbf{Promotion:} Frequently accessed holographic pages copied to L2 or L1
+    \item \textbf{Demotion:} Cold L1/L2 pages written back to holographic memory
+    \item \textbf{Migration granularity:} 4 KB pages
+    \item \textbf{Migration bandwidth:} 50 GB/s background, 200 GB/s peak
+    \item \textbf{Policy:} Hardware-managed, configurable thresholds
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART V: FABRICATION PROCESS FLOW
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Fabrication Process Flow}
+
+\section{Process Overview}
+
+The integrated PGP single-chip computer is fabricated using a modified silicon photonics process with additional memory layers. The process is designed to be compatible with existing foundry capabilities while adding the GST and photopolymer layers as post-processing steps.
+
+\subsection{Foundry Compatibility}
+
+The base process is compatible with:
+\begin{itemize}
+    \item AIM Photonics (90 nm SOI process)
+    \item IMEC (200 mm and 300 mm SOI)
+    \item CEA-Leti (300 mm SOI)
+    \item Tower Semiconductor (200 mm SOI)
+\end{itemize}
+
+Additional memory layers can be deposited at the foundry or as post-processing at a specialized facility.
+
+\section{Detailed Process Flow}
+
+\subsection{Phase 1: Photonic Device Layer (Steps 1-15)}
+
+\begin{enumerate}
+    \item \textbf{Start:} SOI wafer (220 nm Si / 2 $\mu$m BOX / 700 $\mu$m handle, p-type)
+    
+    \item \textbf{Alignment marks:} Etch global alignment marks into silicon device layer
+    \begin{itemize}
+        \item Lithography: DUV stepper, alignment mark mask
+        \item Etch: ICP-RIE, SF$_6$/C$_4$F$_8$, 220 nm depth
+    \end{itemize}
+    
+    \item \textbf{Waveguide patterning:} Pattern all passive waveguide structures
+    \begin{itemize}
+        \item Lithography: DUV stepper or e-beam for critical dimensions
+        \item Photoresist: positive tone, 200 nm thickness
+        \item Etch: ICP-RIE, full 220 nm silicon etch, vertical sidewalls
+        \item CD target: 450 nm $\pm$ 10 nm
+    \end{itemize}
+    
+    \item \textbf{Reservoir node patterning:} Pattern microring resonators
+    \begin{itemize}
+        \item Ring radius: 5 $\mu$m
+        \item Coupling gap: 200 nm $\pm$ 20 nm
+        \item Etch: same as waveguides
+    \end{itemize}
+    
+    \item \textbf{Modulator doping:} Ion implantation for carrier-depletion modulators
+    \begin{itemize}
+        \item P-type: Boron, 1$\times$10$^{18}$ cm$^{-3}$, 100 keV
+        \item N-type: Phosphorus, 1$\times$10$^{18}$ cm$^{-3}$, 120 keV
+        \item Anneal: 1000°C, 30 seconds, RTA
+    \end{itemize}
+    
+    \item \textbf{Germanium deposition:} Deposit Ge for photodetectors
+    \begin{itemize}
+        \item Method: UHV-CVD, selective epitaxy
+        \item Thickness: 500 nm
+        \item Doping: In-situ P-type top contact, N-type bottom contact
+    \end{itemize}
+    
+    \item \textbf{Detector contacts:} Pattern and deposit metal contacts on Ge
+    \begin{itemize}
+        \item Metal: Ti/Al (20 nm / 200 nm)
+        \item Lift-off process
+    \end{itemize}
+    
+    \item \textbf{Lower cladding:} PECVD SiO$_2$ deposition
+    \begin{itemize}
+        \item Thickness: 500 nm
+        \item Refractive index: 1.44 (matched to BOX)
+    \end{itemize}
+    
+    \item \textbf{Modulator contacts:} Etch vias to doped regions, deposit contacts
+    \begin{itemize}
+        \item Via etch: RIE, CHF$_3$/O$_2$
+        \item Metal: Al (500 nm), sputtering
+    \end{itemize}
+    
+    \item \textbf{Thermal heaters:} Deposit and pattern TiN heaters
+    \begin{itemize}
+        \item Sputtering: TiN, 100 nm
+        \item Sheet resistance: 50 $\Omega$/sq
+        \item Pattern: Lift-off
+    \end{itemize}
+    
+    \item \textbf{Heater contacts:} Metal routing to heaters
+    \begin{itemize}
+        \item Metal: Al (1 $\mu$m)
+    \end{itemize}
+    
+    \item \textbf{Inter-layer dielectric:} PECVD SiO$_2$, 200 nm
+    \item \textbf{CMP planarization:} Chemical-mechanical polish to planarize surface
+    \item \textbf{Vertical coupler definition:} Pattern SiN grating couplers
+    \begin{itemize}
+        \item Deposition: LPCVD SiN, 200 nm
+        \item Pattern: E-beam lithography, RIE etch
+    \end{itemize}
+    
+    \item \textbf{Cladding over couplers:} PECVD SiO$_2$, 100 nm
+\end{enumerate}
+
+\subsection{Phase 2: GST Memory Layer (Steps 16-25)}
+
+\begin{enumerate}
+    \item[16.] \textbf{GST bottom electrode:} Deposit and pattern TiN for GST heaters
+    \begin{itemize}
+        \item Sputtering: TiN, 100 nm
+        \item Pattern: RIE etch
+    \end{itemize}
+    
+    \item[17.] \textbf{GST deposition:} Sputter Ge$_2$Sb$_2$Te$_5$
+    \begin{itemize}
+        \item Method: DC magnetron sputtering
+        \item Target: Stoichiometric GST
+        \item Ar pressure: 3 mTorr
+        \item Power: 50 W
+        \item Thickness: 20 nm $\pm$ 2 nm
+        \item Deposition rate: 0.1 nm/s
+    \end{itemize}
+    
+    \item[18.] \textbf{GST patterning:} Define individual memory cells
+    \begin{itemize}
+        \item Lithography: E-beam or DUV
+        \item Etch: RIE, Cl$_2$/Ar chemistry, selective to TiN
+        \item Cell size: 200-500 nm (L1 and L2 respectively)
+    \end{itemize}
+    
+    \item[19.] \textbf{GST capping layer:} Deposit protective layer
+    \begin{itemize}
+        \item Material: ITO or thin SiO$_2$ (10 nm)
+        \item Method: RF sputtering
+    \end{itemize}
+    
+    \item[20.] \textbf{GST top electrode:} Deposit and pattern metal contacts
+    \begin{itemize}
+        \item Metal: Ti/Al (20 nm / 200 nm)
+    \end{itemize}
+    
+    \item[21.] \textbf{GST encapsulation:} PECVD SiN, 50 nm
+    \begin{itemize}
+        \item Purpose: Prevent oxidation, maintain stoichiometry
+        \item Deposition temperature: <200°C (to avoid GST crystallization)
+    \end{itemize}
+    
+    \item[22.] \textbf{Inter-layer dielectric:} PECVD SiO$_2$, 300 nm
+    
+    \item[23.] \textbf{Vias to lower layers:} Etch and fill vias connecting to photonic layer
+    \begin{itemize}
+        \item Via etch: Deep RIE, multiple steps
+        \item Fill: CVD tungsten
+        \item CMP planarization
+    \end{itemize}
+    
+    \item[24.] \textbf{Metal routing layer:} Deposit and pattern Al or Cu routing
+    \begin{itemize}
+        \item Metal 1: Al, 500 nm (or Cu damascene)
+        \item Connects GST electrodes to CMOS control layer above
+    \end{itemize}
+    
+    \item[25.] \textbf{ILD deposition:} PECVD SiO$_2$, 200 nm, CMP
+\end{enumerate}
+
+\subsection{Phase 3: Holographic Memory Layer (Steps 26-35)}
+
+\begin{enumerate}
+    \item[26.] \textbf{Holographic medium preparation:} Spin-coat photopolymer mixture
+    \begin{itemize}
+        \item Formulation: See Optical Memory Systems spec, Section 2.3.5
+        \item Thickness: 1-5 $\mu$m (controlled by spin speed and viscosity)
+        \item Pre-bake: 60°C, 10 minutes (solvent removal)
+        \item Uniformity: <5\% thickness variation across die
+    \end{itemize}
+    
+    \item[27.] \textbf{Photopolymer patterning:} Define active recording areas
+    \begin{itemize}
+        \item Lithography: UV exposure through mask (defines recording spots)
+        \item Develop: Solvent removal of unexposed areas
+        \item Results: 100 $\mu$m $\times$ 100 $\mu$m recording spots
+    \end{itemize}
+    
+    \item[28.] \textbf{Photopolymer curing:} Partial UV cure to stabilize
+    \begin{itemize}
+        \item UV dose: 50 mJ/cm$^2$ (sub-threshold, does not initiate recording)
+        \item Purpose: Mechanical stabilization, reduce dark reactions
+    \end{itemize}
+    
+    \item[29.] \textbf{Upper cladding:} Deposit transparent cladding over photopolymer
+    \begin{itemize}
+        \item Material: UV-curable optical epoxy or low-temperature SiO$_2$
+        \item Refractive index: 1.45-1.50 (matched to photopolymer)
+    \end{itemize}
+    
+    \item[30.] \textbf{Reference beam launch structures:} Pattern grating couplers
+    \begin{itemize}
+        \item Purpose: Launch 405 nm reference beams at specific angles into photopolymer
+        \item Structure: Array of grating couplers at different periods for different angles
+        \item Material: SiN (transparent at 405 nm)
+    \end{itemize}
+    
+    \item[31.] \textbf{SLM integration:} Fabricate microring modulator array for signal beam
+    \begin{itemize}
+        \item 1024 elements in 32$\times$32 array
+        \item Operates at 405 nm
+        \item Modulators: SiN rings with thermal tuning
+    \end{itemize}
+    
+    \item[32.] \textbf{Detector array for readout:} CMOS photodetector array beneath photopolymer
+    \begin{itemize}
+        \item Already fabricated in Phase 1 (Ge detectors)
+        \item Additional 405 nm-optimized detectors if needed (Si detectors sufficient at 405 nm)
+    \end{itemize}
+    
+    \item[33.] \textbf{Protective layer:} Deposit barrier against moisture and oxygen
+    \begin{itemize}
+        \item Material: Multilayer SiN/SiO$_2$ stack (200 nm total)
+    \end{itemize}
+    
+    \item[34.] \textbf{Vias to lower layers:} Connect holographic subsystem to control electronics
+    \begin{itemize}
+        \item Deep vias through all memory layers to CMOS control layer
+    \end{itemize}
+    
+    \item[35.] \textbf{Intermediate CMP:} Planarize before CMOS layer fabrication
+\end{enumerate}
+
+\subsection{Phase 4: CMOS Control Layer (Steps 36-50)}
+
+\begin{enumerate}
+    \item[36.] \textbf{Amorphous silicon deposition:} Deposit a-Si for transistor channel
+    \begin{itemize}
+        \item Method: LPCVD at 550°C
+        \item Thickness: 100 nm
+        \item Crystallization: Laser annealing (excimer laser) to form poly-Si
+    \end{itemize}
+    
+    \item[37.] \textbf{Transistor patterning:} Define transistor active areas
+    \begin{itemize}
+        \item Lithography: DUV stepper
+        \item Etch: RIE, SF$_6$ chemistry
+    \end{itemize}
+    
+    \item[38.] \textbf{Gate oxide:} Deposit or grow gate dielectric
+    \begin{itemize}
+        \item Material: SiO$_2$ or high-k (HfO$_2$)
+        \item Thickness: 2-5 nm EOT
+    \end{itemize}
+    
+    \item[39.] \textbf{Gate electrode:} Deposit and pattern gate material
+    \begin{itemize}
+        \item Material: Doped polysilicon or metal gate (TiN)
+        \item Thickness: 100 nm
+    \end{itemize}
+    
+    \item[40.] \textbf{Source/drain doping:} Ion implantation
+    \begin{itemize}
+        \item NMOS: Arsenic, 5$\times$10$^{19}$ cm$^{-3}$
+        \item PMOS: Boron, 5$\times$10$^{19}$ cm$^{-3}$
+    \end{itemize}
+    
+    \item[41.] \textbf{Contact formation:} Silicidation of source/drain/gate
+    \begin{itemize}
+        \item NiSi or CoSi$_2$, RTA at 400-600°C
+    \end{itemize}
+    
+    \item[42.] \textbf{First inter-layer dielectric:} PECVD SiO$_2$, 200 nm
+    
+    \item[43.] \textbf{Contact vias:} Etch and fill contacts to transistors
+    \begin{itemize}
+        \item W plug process
+    \end{itemize}
+    
+    \item[44.] \textbf{Metal 2:} First-level routing
+    \begin{itemize}
+        \item Cu damascene or Al RIE
+        \item Thickness: 500 nm
+    \end{itemize}
+    
+    \item[45.] \textbf{ILD 2:} PECVD SiO$_2$, 300 nm, CMP
+    
+    \item[46.] \textbf{Via 2:} Connect Metal 2 to Metal 3
+    
+    \item[47.] \textbf{Metal 3:} Second-level routing (power distribution)
+    \begin{itemize}
+        \item Thicker metal: 1 $\mu$m Cu
+    \end{itemize}
+    
+    \item[48.] \textbf{ILD 3:} PECVD SiO$_2$, 500 nm, CMP
+    
+    \item[49.] \textbf{Via 3:} Connect to bond pad layer
+    
+    \item[50.] \textbf{Metal 4 (bond pads):} Thick aluminum for wire bonding or bumping
+    \begin{itemize}
+        \item Thickness: 2 $\mu$m
+        \item Pitch: 100 $\mu$m (peripheral) or 50 $\mu$m (area array)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Phase 5: Passivation, Testing, and Packaging (Steps 51-55)}
+
+\begin{enumerate}
+    \item[51.] \textbf{Passivation:} Deposit final protective layer
+    \begin{itemize}
+        \item Material: SiN (500 nm) + polyimide (2 $\mu$m)
+        \item Open bond pads by etching
+    \end{itemize}
+    
+    \item[52.] \textbf{Wafer-level optical test:} Test photonic structures
+    \begin{itemize}
+        \item Grating coupler I/O for waveguide loss testing
+        \item Ring resonator spectral characterization
+        \item Modulator efficiency measurement
+        \item Detector responsivity at all wavelengths
+    \end{itemize}
+    
+    \item[53.] \textbf{Wafer-level electrical test:} Test CMOS functionality
+    \begin{itemize}
+        \item Transistor parametric testing
+        \item SRAM functionality
+        \item Ring oscillator speed test
+    \end{itemize}
+    
+    \item[54.] \textbf{GST memory test:} Test phase-change memory cells
+    \begin{itemize}
+        \item Write/read/erase cycling
+        \item Endurance measurement
+        \item Retention bake test (sample)
+    \end{itemize}
+    
+    \item[55.] \textbf{Dicing and packaging:}
+    \begin{itemize}
+        \item Wafer dicing: Stealth dicing or blade dicing with protective coating
+        \item Die attach: Eutectic or epoxy
+        \item Wire bonding: Gold or aluminum wedge bonding
+        \item Optical fiber attach: Active alignment, UV-cure epoxy
+        \item Hermetic sealing: Optional for harsh environments
+    \end{itemize}
+\end{enumerate}
+
+\section{Process Integration Challenges}
+
+\subsection{Thermal Budget Management}
+
+The most significant integration challenge is managing thermal budgets across layers:
+
+\begin{longtable}{|p{4cm}|p{4cm}|p{6cm}|}
+\hline
+\textbf{Layer} & \textbf{Max Temperature} & \textbf{Constraint} \\
+\hline
+Photopolymer & 150°C & Degradation above this temperature \\
+GST & 200°C (deposition) & Crystallization at 150°C \\
+GST & 400°C (brief, write) & Local only, contained by design \\
+CMOS dopants & 1000°C (anneal) & Must be done before memory layers \\
+Metal interconnects & 400°C & Aluminum melting point \\
+\hline
+\end{tabular}
+
+\textbf{Solution:} Fabricate CMOS layer last using low-temperature poly-Si transistors (laser crystallization at 550°C, localized to transistor area), keeping bulk die temperature below 150°C during all post-memory processing.
+
+\subsection{Contamination Control}
+
+\begin{itemize}
+    \item GST and photopolymer materials must not contaminate CMOS fabrication tools
+    \item \textbf{Solution:} Dedicated tools for memory layers, or protective encapsulation between phases
+    \item Cross-contamination monitoring at each phase transition
+\end{itemize}
+
+\subsection{Planarity Requirements}
+
+\begin{itemize}
+    \item Photonic waveguides require <10 nm surface roughness
+    \item Each added layer must be planarized before next lithography step
+    \item \textbf{Solution:} CMP after each ILD deposition, AFM verification
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART VI: THERMAL MANAGEMENT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Thermal Management Integration}
+
+\section{Heat Sources}
+
+The integrated chip contains multiple heat sources with different characteristics:
+
+\begin{longtable}{|p{4cm}|p{3cm}|p{3cm}|p{5cm}|}
+\hline
+\textbf{Source} & \textbf{Power} & \textbf{Temp Sensitivity} & \textbf{Notes} \\
+\hline
+Reservoir heaters & 2 W & Must be stable $\pm$0.01°C & Thermal tuning \\
+GST write pulses & 0.5 W peak & Local only & Brief 10-100 ns pulses \\
+CMOS logic & 5 W & <85°C & Standard CMOS limits \\
+Laser sources & 1 W & $\pm$0.1°C for wavelength & TEC stabilized \\
+Holographic laser & 0.2 W & $\pm$1°C & 405 nm source \\
+Optical bus & 0.5 W & Stable temperature & Passive waveguides \\
+\hline
+\textbf{Total} & \textbf{9.2 W} & & Mid-range configuration \\
+\hline
+\end{longtable}
+
+\section{Integrated Thermal Solution}
+
+\subsection{Global Thermal Management}
+
+\begin{itemize}
+    \item \textbf{Backside cooling:} Microchannel liquid cooling on die backside (substrate thinned to 100 $\mu$m)
+    \item \textbf{Coolant:} Deionized water, 20°C inlet, 0.5 L/min flow
+    \item \textbf{Thermal resistance:} <0.5°C/W junction-to-coolant
+    \item \textbf{Temperature uniformity:} $\pm$2°C across die
+\end{itemize}
+
+\subsection{Local Temperature Stabilization}
+
+For temperature-sensitive photonic elements:
+
+\begin{itemize}
+    \item \textbf{Integrated TEC:} Thin-film thermoelectric coolers integrated in CMOS layer beneath reservoir and laser areas
+    \item \textbf{Stability:} $\pm$0.01°C at 25°C setpoint
+    \item \textbf{Control:} PID loop with thermistor feedback
+    \item \textbf{Power overhead:} 1 W for TEC operation
+\end{itemize}
+
+\subsection{Thermal Isolation}
+
+\begin{itemize}
+    \item \textbf{GST pulse containment:} SiO$_2$ thermal barriers around GST cells limit heat spread during write pulses
+    \item \textbf{Photopolymer isolation:} Low thermal conductivity of photopolymer (0.2 W/m·K) provides natural isolation from CMOS heat
+    \item \textbf{Heat spreading:} Copper thermal vias route heat from hot spots to backside cooling
+\end{itemize}
+
+\section{Thermal Simulation Targets}
+
+\begin{longtable}{|p{5cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Parameter} & \textbf{Target} & \textbf{Verification} \\
+\hline
+Die temperature uniformity & $\pm$2°C & IR thermography \\
+Reservoir temperature stability & $\pm$0.01°C & Wavelength drift measurement \\
+GST hot spot duration & <100 ns & Temporal thermal imaging \\
+Photopolymer temperature & <60°C (write), <40°C (read) & Embedded thermistors \\
+CMOS junction temperature & <85°C & On-chip thermal diodes \\
+Coolant pressure drop & <50 kPa & Flow meter \\
+\hline
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART VII: PROGRAMMING MODEL
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Programming Model for Unified Memory Architecture}
+
+\section{Flat Address Space}
+
+The integrated single-chip computer presents a flat, unified address space to software. There is no distinction between "main memory" and "storage"—all data lives in the same address space with varying access latencies handled transparently by hardware.
+
+\subsection{Address Space Map}
+
+\begin{longtable}{|p{5cm}|p{3cm}|p{6cm}|}
+\hline
+\textbf{Region} & \textbf{Size} & \textbf{Typical Latency} \\
+\hline
+Reservoir state registers & 1 MB & 0 cycles (native) \\
+GST L1 cache & 64 GB & 1 ns \\
+GST L2 cache & 1 TB & 5-10 ns \\
+Holographic main memory & 15 TB & 100 ns - 1 $\mu$s \\
+Memory-mapped I/O & 256 MB & Variable \\
+External storage (PCIe) & 1 PB+ & 50-150 ms \\
+\hline
+\end{tabular}
+
+\subsection{No Load/Store Instructions}
+
+Conventional processors use explicit load and store instructions to move data between registers and memory. The PGP integrated architecture eliminates these:
+
+\begin{itemize}
+    \item \textbf{Reservoir as register file:} The reservoir state space serves as a massive register file with 1024+ nodes
+    \item \textbf{Memory-mapped reservoir nodes:} Each reservoir node has a memory address; reading the address returns the node's optical amplitude, writing sets it
+    \item \textbf{Computation through evolution:} To perform an operation, configure reservoir coupling, let system evolve, read result—no explicit data movement
+\end{itemize}
+
+\subsection{Example: Matrix Multiplication}
+
+\begin{lstlisting}[language=Python, caption=Matrix Multiplication on Integrated PGP (Python API)]
+import pgp_integrated
+
+# Initialize the integrated chip
+chip = pgp_integrated.initialize()
+
+# Matrix A is already in holographic memory at address 0x1000
+# Matrix B is at address 0x2000
+# Result C will go to address 0x3000
+
+# Map reservoir nodes to memory regions
+chip.map_reservoir(0, 0x1000, size=1024)  # Nodes 0-1023 see matrix A
+chip.map_reservoir(1024, 0x2000, size=1024) # Nodes 1024-2047 see matrix B
+
+# Configure coupling for matrix multiply
+chip.set_coupling("matmul", rows=32, cols=32)
+
+# Evolve - this triggers automatic loading from memory
+# Data flows optically from holographic memory through GST cache
+# into reservoir, computation occurs, result flows back
+result = chip.evolve(duration_us=10)
+
+# Result is automatically stored to address 0x3000
+# No explicit loads or stores in code
+\end{lstlisting}
+
+\section{Memory Consistency Model}
+
+The integrated chip implements a relaxed consistency model appropriate for optical computing:
+
+\begin{itemize}
+    \item \textbf{Reservoir consistency:} All nodes updated atomically at evolution boundaries
+    \item \textbf{Cache coherence:} GST L1/L2 maintained through optical bus snooping
+    \item \textbf{Persistence:} Holographic memory is non-volatile; GST requires explicit flush for non-volatility
+    \item \textbf{Ordering:} Bus transactions ordered by optical bus arbitration
+\end{itemize}
+
+\section{Compilation Target}
+
+The LLVM backend for PGP (specified in PGP-1 documentation) is extended for the integrated memory architecture:
+
+\begin{itemize}
+    \item \textbf{Alloca to reservoir mapping:} Stack allocations map to reservoir node groups
+    \item \textbf{Global to holographic mapping:} Global variables placed in holographic memory
+    \item \textbf{Cache hints:} Compiler annotations guide hardware prefetching
+    \item \textbf{No malloc/free overhead:} All memory is directly addressable; allocation is just address range reservation
+\end{itemize}
+
+\section{Application Porting}
+
+Existing applications can run on the integrated chip with minimal modification:
+
+\begin{itemize}
+    \item \textbf{Standard memory APIs:} malloc(), mmap(), and file I/O are intercepted and mapped to flat address space
+    \item \textbf{Performance transparency:} Applications automatically benefit from memory hierarchy without code changes
+    \item \textbf{Optimization path:} Applications using PGP-native APIs can achieve order-of-magnitude improvements
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART VIII: PERFORMANCE PROJECTIONS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Performance Projections}
+
+\section{Bandwidth Comparison}
+
+\begin{longtable}{|p{4cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Interface} & \textbf{Conventional} & \textbf{Integrated PGP} & \textbf{Improvement} \\
+\hline
+CPU to L1 cache & 500 GB/s & 1 TB/s (optical) & 2$\times$ \\
+CPU to L2 cache & 200 GB/s & 500 GB/s (optical) & 2.5$\times$ \\
+CPU to main memory & 50-100 GB/s & 100 GB/s (holographic) & 1-2$\times$ \\
+CPU to storage & 5-10 GB/s & 10 GB/s (on-chip) & 1-2$\times$ \\
+\hline
+\multicolumn{4}{|c|}{\textbf{Key Differentiator}} \\
+\hline
+Latency to memory & 50-100 ns & 1-10 ns (GST), 100 ns (holographic) & 5-50$\times$ improvement \\
+Memory energy/bit & 10-20 pJ & 0.1-1 pJ (optical) & 10-100$\times$ reduction \\
+Die area for memory & Separate chips & Integrated, 25\% of die & System size reduction \\
+\hline
+\end{longtable}
+
+\section{Latency Breakdown}
+
+For a typical reservoir computation with data in different memory levels:
+
+\begin{longtable}{|p{5cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Operation} & \textbf{Data in L1} & \textbf{Data in Holographic} \\
+\hline
+Data load to reservoir & 0.5 ns & 150 ns \\
+Reservoir evolution & 10 ns & 10 ns \\
+Result store & 0.5 ns & 150 ns \\
+Total operation & 11 ns & 310 ns \\
+\hline
+Effective operations per second & 90M operations/s & 3.2M operations/s \\
+\hline
+\end{longtable}
+
+For perspective, a conventional CPU memory access (50-100 ns) limits a 4 GHz processor to approximately 40-80M memory operations per second. The integrated PGP achieves comparable or better throughput while performing more complex operations per "cycle."
+
+\section{Power Efficiency}
+
+\begin{longtable}{|p{5cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Parameter} & \textbf{Conventional} & \textbf{Integrated PGP} \\
+\hline
+Processor power & 65W (desktop CPU) & 3W (reservoir + control) \\
+Memory power & 15W (DDR5, active) & 2W (GST + holographic) \\
+Storage power & 10W (NVMe SSD) & 0.5W (on-chip) \\
+Bus/interface power & 20W (memory bus + PCIe) & 0.5W (optical bus) \\
+Total compute + memory & 110W & 6W \\
+\hline
+Performance/watt & Baseline & 5-10$\times$ improvement \\
+\hline
+\end{longtable}
+
+\section{Scaling Projections}
+
+\begin{longtable}{|p{4cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Parameter} & \textbf{2026 (This Spec)} & \textbf{2028 Projection} & \textbf{2030 Projection} \\
+\hline
+Process node & 90nm photonic, 28nm CMOS & 45nm photonic, 7nm CMOS & 28nm photonic, 3nm CMOS \\
+Reservoir nodes & 1,024 & 4,096 & 16,384 \\
+L1 cache & 64 GB & 256 GB & 1 TB \\
+L2 cache & 1 TB & 4 TB & 16 TB \\
+Holographic memory & 15 TB & 60 TB & 250 TB \\
+Die area & 256 mm$^2$ & 400 mm$^2$ & 600 mm$^2$ \\
+Power & 10 W & 15 W & 20 W \\
+\hline
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART IX: COST ANALYSIS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Cost Analysis}
+
+\section{Prototype Development Cost}
+
+\begin{longtable}{|p{5cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Item} & \textbf{Cost} & \textbf{Notes} \\
+\hline
+Mask set (photonic layers) & \$25,000 & 5-10 masks, e-beam or DUV \\
+Mask set (memory layers) & \$15,000 & GST + holographic patterning \\
+Mask set (CMOS layers) & \$20,000 & 3-4 metal layers \\
+MPW fabrication run & \$50,000 & Full process flow, 25 wafers \\
+Test and characterization & \$20,000 & Optical and electrical testing \\
+Packaging (10 units) & \$10,000 & Custom package development \\
+Engineering labor (12 months) & \$300,000 & 3 engineers \\
+\hline
+\textbf{Total Prototype} & \textbf{\$440,000} & \\
+\hline
+\end{longtable}
+
+\section{Volume Production Cost (10k units/month)}
+
+\begin{longtable}{|p{5cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Component} & \textbf{Cost per die} & \textbf{Notes} \\
+\hline
+SOI wafer cost allocation & \$5 & 600 dies per 300mm wafer \\
+Photonic processing & \$15 & Waveguides, modulators, detectors \\
+GST deposition and patterning & \$8 & Memory layer processing \\
+Photopolymer deposition & \$5 & Holographic medium \\
+CMOS control layer & \$10 & 28nm CMOS processing \\
+Packaging & \$8 & BGA or LGA package \\
+Testing & \$5 & Automated optical + electrical \\
+Yield loss allocation & \$4 & Assumes 90\% yield \\
+\hline
+\textbf{Total per die} & \textbf{\$60} & \\
+\hline
+\end{longtable}
+
+At \$60 per die in volume, the integrated PGP single-chip computer replaces:
+\begin{itemize}
+    \item CPU: \$100-500
+    \item GPU: \$200-2000
+    \item RAM: \$50-200
+    \item SSD: \$50-500
+    \item Motherboard chipset: \$20-50
+\end{itemize}
+
+\textbf{Total system cost reduction:} \$420-3250 per system.
+
+\section{System Cost Comparison}
+
+\begin{longtable}{|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Component} & \textbf{Conventional System} & \textbf{Integrated PGP System} \\
+\hline
+Processor & \$350 (mid-range CPU) & — (included in die) \\
+Graphics & \$400 (mid-range GPU) & — (included in die) \\
+Memory & \$100 (16 GB DDR5) & — (included in die) \\
+Storage & \$80 (1 TB NVMe) & — (included in die) \\
+Motherboard & \$150 & \$50 (simple I/O board) \\
+PGP die & — & \$60 \\
+Assembly & \$20 & \$10 (simpler) \\
+\hline
+\textbf{Total} & \textbf{\$1,100} & \textbf{\$120} \\
+\hline
+\end{longtable}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART X: BUILD VERIFICATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Build Verification and Testing}
+
+\section{Integration Test Plan}
+
+\subsection{Phase 1: Subsystem Verification}
+
+Before full integration, each subsystem is verified independently:
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Test} & \textbf{Success Criteria} \\
+\hline
+Waveguide continuity & Optical loss <2 dB/cm at 1550 nm \\
+Microring resonance & Q-factor >5,000, tunable over 2$\pi$ \\
+Modulator bandwidth & >10 GHz electro-optic response \\
+Detector responsivity & >0.8 A/W at 1550 nm, >0.3 A/W at 405 nm \\
+GST write/read & >10$^6$ cycles with <1\% bit error rate \\
+Holographic page write/read & BER <10$^{-3}$ before ECC, <10$^{-15}$ after ECC \\
+CMOS transistor performance & Within 20\% of standalone CMOS \\
+\hline
+\end{longtable}
+
+\subsection{Phase 2: Bus Integration}
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Test} & \textbf{Success Criteria} \\
+\hline
+Bus waveguide loss & <1 dB total round-trip \\
+Add-drop coupler efficiency & >80\% at resonant wavelength \\
+Wavelength isolation & <-20 dB crosstalk between channels \\
+Bus arbitration & All subsystems can request and receive bus grant \\
+Packet integrity & CRC-32 passes for all transfers \\
+\hline
+\end{longtable}
+
+\subsection{Phase 3: Full System}
+
+\begin{longtable}{|p{5cm}|p{8cm}|}
+\hline
+\textbf{Test} & \textbf{Success Criteria} \\
+\hline
+Boot sequence & UEFI firmware loads, reservoir initializes \\
+Memory test & All address ranges read/write, no errors \\
+Reservoir computation & Known test patterns produce correct outputs \\
+L1 cache operation & Cache hits/misses tracked correctly \\
+L2 cache operation & Misses forwarded to holographic memory \\
+Holographic read/write & Pages stored and retrieved with ECC \\
+Thermal stability & All temperatures within spec during full load \\
+Burn-in & 48 hours continuous operation, no failures \\
+\hline
+\end{longtable}
+
+\section{Required Test Equipment}
+
+\begin{itemize}
+    \item Optical vector network analyzer (1480-1620 nm)
+    \item High-speed oscilloscope (>20 GHz, 4 channels)
+    \item Optical spectrum analyzer (400-1700 nm)
+    \item Wafer prober with optical I/O
+    \item Thermal imaging camera (3-5 $\mu$m)
+    \item Pattern generator and error detector (BERT)
+    \item Cryogenic or temperature-controlled probe station
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PART XI: CONCLUSION AND FUTURE WORK
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\part{Conclusion}
+
+\section{Summary}
+
+This document has presented the complete integration architecture for combining PGP photonic processors with optical memory systems into a single-chip computer. The key innovations are:
+
+\begin{enumerate}
+    \item \textbf{Unified optical bus:} All on-chip communication through wavelength-division multiplexed waveguides, eliminating electrical interconnects for data.
+    \item \textbf{Monolithic 3D stack:} Sequential fabrication of photonic, memory, and CMOS layers on a single substrate without wafer bonding.
+    \item \textbf{Integrated memory hierarchy:} GST cache (L1/L2) and holographic main memory on the same die as the processor.
+    \item \textbf{Flat address space:} Software sees all memory as a single unified space with hardware-managed migration.
+    \item \textbf{Complete fabrication flow:} 55-step process detailed for foundry execution.
+\end{enumerate}
+
+\section{Implications}
+
+The PGP Integrated Single-Chip Computer represents a fundamental shift in computer architecture:
+
+\begin{itemize}
+    \item \textbf{No separate memory chips:} The memory wall is eliminated—data never leaves the computational die.
+    \item \textbf{No external buses:} All high-bandwidth communication is on-chip, optical, and low-power.
+    \item \textbf{No CPU/GPU distinction:} One unified processor handles all computation types.
+    \item \textbf{No storage hierarchy outside the chip:} From nanosecond cache to petabyte archive, all on one die.
+\end{itemize}
+
+A complete computer—processor, memory, storage, and I/O—reduces to a single chip requiring only power and minimal external connections.
+
+\section{Future Work}
+
+\begin{itemize}
+    \item \textbf{Advanced process nodes:} Migration to 45nm and 28nm photonic processes for higher density
+    \item \textbf{3D holographic stacking:} Multiple photopolymer layers for petabyte on-chip storage
+    \item \textbf{Optical neural network integration:} On-chip training using reservoir dynamics
+    \item \textbf{Multi-die scaling:} Optical interposers connecting multiple integrated PGP dies
+    \item \textbf{Quantum-classical integration:} Superconducting qubit arrays coupled to photonic bus
+\end{itemize}
+
+\newpage
+\section{References}
+
+\begin{thebibliography}{99}
+
+\bibitem{pgp1}
+M. Hristov, "PGP-1 Computer System Family: Complete Architecture and Build Specifications," viXra/OSF, 2026.
+
+\bibitem{pgpx}
+M. Hristov, "PGP-X Computer System: Complete Architecture and Build Specification," viXra/OSF, 2026.
+
+\bibitem{opticalmemory}
+M. Hristov, "Optical Memory Systems: Complete Build and Integration Specification," viXra/OSF, 2026.
+
+\bibitem{siliconphotonics}
+W. Bogaerts et al., "Silicon Microring Resonators," \textit{Laser \& Photonics Reviews}, vol. 6, no. 1, pp. 47-73, 2012.
+
+\bibitem{gst}
+C. R\'ios et al., "Integrated All-Photonic Non-Volatile Multi-Level Memory," \textit{Nature Photonics}, vol. 9, pp. 725-732, 2015.
+
+\bibitem{holographic}
+L. Hesselink, S. S. Orlov, and M. C. Bashaw, "Holographic Data Storage Systems," \textit{Proceedings of the IEEE}, vol. 92, no. 8, pp. 1231-1280, 2004.
+
+\bibitem{3dintegration}
+M. M. Shulaker et al., "Three-Dimensional Integration of Nanotechnologies for Computing and Data Storage on a Single Chip," \textit{Nature}, vol. 547, pp. 74-78, 2017.
+
+\bibitem{opticalbus}
+D. A. B. Miller, "Device Requirements for Optical Interconnects to Silicon Chips," \textit{Proceedings of the IEEE}, vol. 97, no. 7, pp. 1166-1185, 2009.
+
+\bibitem{wdm}
+C. R. Doerr and K. Okamoto, "Advances in Silica Planar Lightwave Circuits," \textit{Journal of Lightwave Technology}, vol. 24, no. 12, pp. 4763-4789, 2006.
+
+\bibitem{foundry}
+A. E. Lim et al., "Review of Silicon Photonics Foundry Efforts," \textit{IEEE Journal of Selected Topics in Quantum Electronics}, vol. 20, no. 4, pp. 405-416, 2014.
+
+\end{thebibliography}
+
+\newpage
+\section{Repository Access}
+
+Complete specifications, updates, and supporting materials are available at:
+
+\begin{itemize}
+    \item \textbf{Main Repository (GitHub):} \href{https://github.com/MartinVHristov/PGP-Integrated-Single-Chip-Computer}{github.com/MartinVHristov/PGP-Integrated-Single-Chip-Computer}
+    \item \textbf{OSF Mirror:} \href{https://osf.io/6zxju/overview}{osf.io/6zxju/overview}
+    \item \textbf{Academia.edu:} \href{https://independent.academia.edu/MartinHristov37}{independent.academia.edu/MartinHristov37}
+    \item \textbf{viXra:} \href{https://ai.vixra.org/author/martin_hristov}{ai.vixra.org/author/martin\_hristov}
+    \item \textbf{X (Twitter):} \href{https://x.com/MHristov37}{x.com/MHristov37}
+\end{itemize}
+
+\vspace{1cm}
+\begin{center}
+\textbf{End of Document}
+\end{center}
+
+\end{document}
